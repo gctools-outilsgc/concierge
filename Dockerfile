@@ -17,9 +17,6 @@ COPY . /app
 
 WORKDIR /app
 
-## Update NPM
-RUN npm install -g npm
-
 ## Install and update NPM packages
 RUN npm install --legacy-peer-deps && \
     npm update --legacy-peer-deps && \
