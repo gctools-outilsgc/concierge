@@ -34,8 +34,8 @@ class OpenIDTestCase(TestCase):
         )
         self.oidc_client.redirect_uris = [self.redirect_uri]
         self.oidc_client.scope = ['openid']
-        self.oidc_client.save()
         self.oidc_client.response_types.add(response_type)
+        self.oidc_client.save()
 
     def helper_get_authorization_code(self):
         data = {
@@ -100,9 +100,10 @@ class OpenIDTestCase(TestCase):
         self.assertFalse(Code.objects.exists())
 
     def test_token_request_rejects_incorrect_client_secret(self):
+        self.client.force_login(self.user)
         data = {
                 'grant_type': 'authorization_code',
-                'code': 'some-code',
+                'code': self.helper_get_authorization_code(),
                 'redirect_uri': self.redirect_uri,
                 'client_id': self.client_id,
                 'client_secret': ( 'wrong-secret' )
@@ -113,9 +114,10 @@ class OpenIDTestCase(TestCase):
         self.assertEqual(response.json()['error'], 'invalid_client')
 
     def test_token_request_rejects_incorrect_client_id(self):
+        self.client.force_login(self.user)
         data = {
                 'grant_type': 'authorization_code',
-                'code': 'some-code',
+                'code': self.helper_get_authorization_code(),
                 'redirect_uri': self.redirect_uri,
                 'client_id': 'some-other-client',
                 'client_secret': ( self.client_secret )
