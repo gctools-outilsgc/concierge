@@ -2,6 +2,7 @@ from urllib.parse import parse_qs, urlparse
 from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
+from django.core.management import call_command
 from oidc_provider.models import Client, Code, ResponseType
 
 from core.models import User
@@ -25,11 +26,13 @@ class OpenIDTestCase(TestCase):
             value='code',
             defaults={'description': 'Authorization Code Flow'}
         )
+
+        call_command('creatersakey')
         self.oidc_client = Client.objects.create(
             name='Test OIDC Client',
             client_id=self.client_id,
             client_secret=self.client_secret,
-            jwt_alg='HS256',
+            jwt_alg='RS256',
             require_consent=False
         )
         self.oidc_client.redirect_uris = [self.redirect_uri]
